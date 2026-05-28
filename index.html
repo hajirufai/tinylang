@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TinyLang — A Programming Language Built From Scratch</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --border: #30363d;
+            --text: #e6edf3;
+            --muted: #8b949e;
+            --accent: #58a6ff;
+            --green: #3fb950;
+            --purple: #bc8cff;
+            --orange: #d29922;
+            --pink: #f778ba;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 80px 0 60px;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(88,166,255,0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .logo {
+            font-size: 64px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+        }
+
+        h1 span { color: var(--accent); }
+
+        .tagline {
+            font-size: 20px;
+            color: var(--muted);
+            max-width: 600px;
+            margin: 0 auto 32px;
+        }
+
+        .hero-badges {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .badge-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+
+        .badge-green { background-color: var(--green); }
+        .badge-purple { background-color: var(--purple); }
+        .badge-orange { background-color: var(--orange); }
+        .badge-pink { background-color: var(--pink); }
+
+        .cta-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover { background: #79c0ff; }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover { border-color: var(--accent); }
+
+        /* Code Demo */
+        .demo {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 48px 0;
+        }
+
+        .demo-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .demo-dot {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+        }
+
+        .demo-dot:nth-child(1) { background: #ff5f57; }
+        .demo-dot:nth-child(2) { background: #febc2e; }
+        .demo-dot:nth-child(3) { background: #28c840; }
+
+        .demo-title {
+            margin-left: 8px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .demo-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .demo-tab {
+            padding: 10px 20px;
+            font-size: 13px;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .demo-tab:hover { color: var(--text); }
+        .demo-tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .demo-content {
+            display: none;
+            padding: 24px;
+        }
+
+        .demo-content.active { display: block; }
+
+        pre {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            overflow-x: auto;
+        }
+
+        .kw { color: var(--purple); }
+        .fn { color: var(--accent); }
+        .str { color: #a5d6ff; }
+        .num { color: var(--orange); }
+        .comment { color: #6e7681; font-style: italic; }
+        .op { color: var(--pink); }
+        .bi { color: var(--green); }
+
+        /* Features */
+        .features {
+            padding: 60px 0;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .feature-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        /* Architecture */
+        .architecture {
+            padding: 60px 0;
+        }
+
+        .pipeline {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            flex-wrap: wrap;
+            margin: 32px 0;
+        }
+
+        .stage {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .stage-icon { font-size: 24px; margin-bottom: 6px; }
+        .stage-name { font-size: 14px; font-weight: 600; }
+        .stage-desc { font-size: 12px; color: var(--muted); }
+
+        .arrow {
+            color: var(--accent);
+            font-size: 24px;
+            padding: 0 8px;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            padding: 40px 0;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* Install */
+        .install {
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .install-code {
+            display: inline-block;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 32px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 16px;
+            margin: 20px 0;
+        }
+
+        .install-prompt { color: var(--green); }
+
+        /* Footer */
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        @media (max-width: 640px) {
+            h1 { font-size: 32px; }
+            .tagline { font-size: 16px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .pipeline { flex-direction: column; }
+            .arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hero -->
+        <section class="hero">
+            <span class="logo">🔤</span>
+            <h1>Tiny<span>Lang</span></h1>
+            <p class="tagline">
+                A complete programming language interpreter built from scratch in Python —
+                lexer, parser, AST, closures, first-class functions, and more.
+            </p>
+
+            <div class="hero-badges">
+                <span class="badge"><span class="badge-dot badge-green"></span> 248 Tests Passing</span>
+                <span class="badge"><span class="badge-dot badge-purple"></span> 60+ Builtins</span>
+                <span class="badge"><span class="badge-dot badge-orange"></span> Pure Python</span>
+                <span class="badge"><span class="badge-dot badge-pink"></span> Zero Dependencies</span>
+            </div>
+
+            <div class="cta-group">
+                <a href="https://github.com/hajirufai/tinylang" class="btn btn-primary">
+                    ⭐ View on GitHub
+                </a>
+                <a href="#install" class="btn btn-secondary">
+                    📦 Install
+                </a>
+            </div>
+        </section>
+
+        <!-- Code Demo -->
+        <div class="demo">
+            <div class="demo-header">
+                <span class="demo-dot"></span>
+                <span class="demo-dot"></span>
+                <span class="demo-dot"></span>
+                <span class="demo-title">tinylang</span>
+            </div>
+            <div class="demo-tabs">
+                <button class="demo-tab active" onclick="showTab('closures')">Closures</button>
+                <button class="demo-tab" onclick="showTab('functional')">Functional</button>
+                <button class="demo-tab" onclick="showTab('errors')">Error Handling</button>
+                <button class="demo-tab" onclick="showTab('algorithms')">Algorithms</button>
+            </div>
+
+            <div id="tab-closures" class="demo-content active">
+<pre><span class="comment">// Counter using closures</span>
+<span class="kw">fn</span> <span class="fn">make_counter</span>(start) {
+    <span class="kw">let</span> count = start
+    <span class="kw">fn</span> <span class="fn">increment</span>() {
+        count <span class="op">=</span> count <span class="op">+</span> <span class="num">1</span>
+        <span class="kw">return</span> count
+    }
+    <span class="kw">return</span> increment
+}
+
+<span class="kw">let</span> counter <span class="op">=</span> <span class="fn">make_counter</span>(<span class="num">0</span>)
+<span class="bi">print</span>(counter())  <span class="comment">// 1</span>
+<span class="bi">print</span>(counter())  <span class="comment">// 2</span>
+<span class="bi">print</span>(counter())  <span class="comment">// 3</span>
+
+<span class="comment">// Arrow functions + higher-order</span>
+<span class="kw">let</span> double <span class="op">=</span> (x) <span class="op">=></span> x <span class="op">*</span> <span class="num">2</span>
+<span class="kw">let</span> triple <span class="op">=</span> (x) <span class="op">=></span> x <span class="op">*</span> <span class="num">3</span>
+
+<span class="bi">print</span>(double(<span class="num">5</span>))   <span class="comment">// 10</span>
+<span class="bi">print</span>(triple(<span class="num">5</span>))   <span class="comment">// 15</span></pre>
+            </div>
+
+            <div id="tab-functional" class="demo-content">
+<pre><span class="kw">let</span> numbers <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>, <span class="num">7</span>, <span class="num">8</span>, <span class="num">9</span>, <span class="num">10</span>]
+
+<span class="comment">// Map, filter, reduce</span>
+<span class="kw">let</span> evens <span class="op">=</span> <span class="bi">filter</span>((n) <span class="op">=></span> n <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>, numbers)
+<span class="kw">let</span> doubled <span class="op">=</span> <span class="bi">map</span>((n) <span class="op">=></span> n <span class="op">*</span> <span class="num">2</span>, evens)
+<span class="kw">let</span> total <span class="op">=</span> <span class="bi">reduce</span>((a, b) <span class="op">=></span> a <span class="op">+</span> b, doubled, <span class="num">0</span>)
+
+<span class="bi">print</span>(total)  <span class="comment">// 60</span>
+
+<span class="comment">// Pipeline operator</span>
+<span class="kw">let</span> result <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>] <span class="op">|></span> <span class="bi">sum</span> <span class="op">|></span> <span class="bi">str</span>
+<span class="bi">print</span>(result)  <span class="comment">// "15"</span>
+
+<span class="comment">// Memoization</span>
+<span class="kw">fn</span> <span class="fn">memoize</span>(func) {
+    <span class="kw">let</span> cache <span class="op">=</span> {}
+    <span class="kw">return</span> <span class="kw">fn</span>(n) {
+        <span class="kw">let</span> key <span class="op">=</span> <span class="bi">str</span>(n)
+        <span class="kw">if</span> <span class="bi">has</span>(cache, key) { <span class="kw">return</span> cache[key] }
+        <span class="kw">let</span> result <span class="op">=</span> func(n)
+        cache[key] <span class="op">=</span> result
+        <span class="kw">return</span> result
+    }
+}</pre>
+            </div>
+
+            <div id="tab-errors" class="demo-content">
+<pre><span class="comment">// Structured error handling</span>
+<span class="kw">fn</span> <span class="fn">validate_age</span>(age) {
+    <span class="kw">if</span> <span class="bi">type</span>(age) <span class="op">!=</span> <span class="str">"int"</span> {
+        <span class="kw">throw</span> {
+            <span class="str">"type"</span>: <span class="str">"TypeError"</span>,
+            <span class="str">"message"</span>: <span class="str">"Age must be an integer"</span>
+        }
+    }
+    <span class="kw">if</span> age <span class="op"><</span> <span class="num">0</span> <span class="kw">or</span> age <span class="op">></span> <span class="num">150</span> {
+        <span class="kw">throw</span> {
+            <span class="str">"type"</span>: <span class="str">"ValueError"</span>,
+            <span class="str">"message"</span>: <span class="bi">format</span>(<span class="str">"Invalid age: {}"</span>, age)
+        }
+    }
+    <span class="kw">return</span> <span class="num">true</span>
+}
+
+<span class="kw">try</span> {
+    validate_age(<span class="num">200</span>)
+} <span class="kw">catch</span> err {
+    <span class="bi">print</span>(err[<span class="str">"type"</span>])    <span class="comment">// ValueError</span>
+    <span class="bi">print</span>(err[<span class="str">"message"</span>]) <span class="comment">// Invalid age: 200</span>
+}</pre>
+            </div>
+
+            <div id="tab-algorithms" class="demo-content">
+<pre><span class="comment">// Binary search</span>
+<span class="kw">fn</span> <span class="fn">binary_search</span>(arr, target) {
+    <span class="kw">let</span> low <span class="op">=</span> <span class="num">0</span>
+    <span class="kw">let</span> high <span class="op">=</span> <span class="bi">len</span>(arr) <span class="op">-</span> <span class="num">1</span>
+
+    <span class="kw">while</span> low <span class="op"><=</span> high {
+        <span class="kw">let</span> mid <span class="op">=</span> <span class="bi">floor</span>((low <span class="op">+</span> high) <span class="op">/</span> <span class="num">2</span>)
+        <span class="kw">if</span> arr[mid] <span class="op">==</span> target { <span class="kw">return</span> mid }
+        <span class="kw">else if</span> arr[mid] <span class="op"><</span> target { low <span class="op">=</span> mid <span class="op">+</span> <span class="num">1</span> }
+        <span class="kw">else</span> { high <span class="op">=</span> mid <span class="op">-</span> <span class="num">1</span> }
+    }
+    <span class="kw">return</span> <span class="num">-1</span>
+}
+
+<span class="kw">let</span> arr <span class="op">=</span> [<span class="num">2</span>, <span class="num">5</span>, <span class="num">8</span>, <span class="num">12</span>, <span class="num">16</span>, <span class="num">23</span>, <span class="num">38</span>, <span class="num">56</span>]
+<span class="bi">print</span>(<span class="fn">binary_search</span>(arr, <span class="num">23</span>))  <span class="comment">// 5</span>
+
+<span class="comment">// Caesar cipher</span>
+<span class="kw">fn</span> <span class="fn">caesar</span>(text, shift) {
+    <span class="kw">let</span> result <span class="op">=</span> []
+    <span class="kw">for</span> ch <span class="kw">in</span> <span class="bi">split</span>(text, <span class="str">""</span>) {
+        <span class="kw">let</span> code <span class="op">=</span> <span class="bi">ord</span>(ch)
+        <span class="kw">if</span> code <span class="op">>=</span> <span class="num">97</span> <span class="kw">and</span> code <span class="op"><=</span> <span class="num">122</span> {
+            <span class="bi">push</span>(result, <span class="bi">char</span>(((code <span class="op">-</span> <span class="num">97</span> <span class="op">+</span> shift) <span class="op">%</span> <span class="num">26</span>) <span class="op">+</span> <span class="num">97</span>))
+        } <span class="kw">else</span> { <span class="bi">push</span>(result, ch) }
+    }
+    <span class="kw">return</span> <span class="bi">join</span>(result, <span class="str">""</span>)
+}
+<span class="bi">print</span>(<span class="fn">caesar</span>(<span class="str">"hello"</span>, <span class="num">13</span>))  <span class="comment">// uryyb</span></pre>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">5,300+</div>
+                <div class="stat-label">Lines of Code</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">248</div>
+                <div class="stat-label">Tests Passing</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">60+</div>
+                <div class="stat-label">Built-in Functions</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">0</div>
+                <div class="stat-label">Dependencies</div>
+            </div>
+        </div>
+
+        <!-- Architecture -->
+        <section class="architecture">
+            <h2 class="section-title">Compiler Pipeline</h2>
+            <div class="pipeline">
+                <div class="stage">
+                    <div class="stage-icon">📝</div>
+                    <div class="stage-name">Source</div>
+                    <div class="stage-desc">TinyLang code</div>
+                </div>
+                <span class="arrow">→</span>
+                <div class="stage">
+                    <div class="stage-icon">🔤</div>
+                    <div class="stage-name">Lexer</div>
+                    <div class="stage-desc">Tokenizer</div>
+                </div>
+                <span class="arrow">→</span>
+                <div class="stage">
+                    <div class="stage-icon">🌳</div>
+                    <div class="stage-name">Parser</div>
+                    <div class="stage-desc">Recursive-descent</div>
+                </div>
+                <span class="arrow">→</span>
+                <div class="stage">
+                    <div class="stage-icon">🗂️</div>
+                    <div class="stage-name">AST</div>
+                    <div class="stage-desc">30+ node types</div>
+                </div>
+                <span class="arrow">→</span>
+                <div class="stage">
+                    <div class="stage-icon">⚡</div>
+                    <div class="stage-name">Interpreter</div>
+                    <div class="stage-desc">Tree-walking</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="features">
+            <h2 class="section-title">Language Features</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🧬</div>
+                    <h3>First-Class Functions</h3>
+                    <p>Functions are values — pass them around, return from other functions, store in arrays and dictionaries.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Closures</h3>
+                    <p>Lexical scoping with closure capture. Functions remember their defining environment.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Arrow Functions</h3>
+                    <p>Concise lambda syntax: <code>(x) => x * 2</code>. Perfect for map, filter, reduce.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔗</div>
+                    <h3>Pipeline Operator</h3>
+                    <p>Chain transformations cleanly: <code>data |> process |> format</code>.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Error Handling</h3>
+                    <p>Try/catch/throw with structured errors. Throw any value — strings, dicts, arrays.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📦</div>
+                    <h3>Module System</h3>
+                    <p>Import and organize code with <code>import "module" as m</code>.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>Rich Types</h3>
+                    <p>Integers, floats, strings, booleans, null, arrays, dictionaries with dot-access methods.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🧪</div>
+                    <h3>Comprehensive Builtins</h3>
+                    <p>60+ built-in functions for I/O, math, strings, collections, and functional programming.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💻</div>
+                    <h3>Interactive REPL</h3>
+                    <p>Multi-line input detection, colored output, and built-in commands for exploration.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Install -->
+        <section class="install" id="install">
+            <h2 class="section-title">Get Started</h2>
+            <div class="install-code">
+                <span class="install-prompt">$</span> pip install git+https://github.com/hajirufai/tinylang.git
+            </div>
+            <br>
+            <div class="install-code">
+                <span class="install-prompt">$</span> tinylang
+            </div>
+            <br>
+            <div class="cta-group" style="margin-top: 24px">
+                <a href="https://github.com/hajirufai/tinylang" class="btn btn-primary">⭐ Star on GitHub</a>
+                <a href="https://github.com/hajirufai/tinylang/tree/main/examples" class="btn btn-secondary">📖 View Examples</a>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>Built by <a href="https://github.com/hajirufai">Haji Rufai</a> · <a href="https://dev.to/hajirufai">Read the blog post</a> · MIT License</p>
+        </footer>
+    </div>
+
+    <script>
+        function showTab(name) {
+            document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.demo-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('tab-' + name).classList.add('active');
+        }
+    </script>
+</body>
+</html>
