@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tinylang"
+version = "1.0.0"
+description = "A complete programming language interpreter built from scratch in Python"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+    {name = "Haji Rufai", email = "mohamedrufai59@gmail.com"},
+]
+keywords = ["interpreter", "programming-language", "compiler", "parser", "ast"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Compilers",
+    "Topic :: Software Development :: Interpreters",
+]
+
+[project.scripts]
+tinylang = "tinylang.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/hajirufai/tinylang"
+Repository = "https://github.com/hajirufai/tinylang"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
